@@ -9,18 +9,11 @@ test.describe('Steam Gaming Portal Automation', () => {
     await steamStorePage.openFirstResultAndVerify('Counter-Strike 2');
   });
 
-  test('@regression Verify search page with mocked network response', async ({ page }) => {
-    // Intercept the search page request and return a simple fake HTML response
-    await page.route('**/search/**', async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'text/html',
-        body: '<h1>Deliver At All Costs (Mocked Result)</h1>',
-      });
-    });
+  test('@regression Search for invalid game and verify empty results message', async ({ steamStorePage, page }) => {
+    await steamStorePage.goto();
+    await steamStorePage.searchGame('xyznonexistentgame999');
 
-    await page.goto('/search/?term=Deliver+At+All+Costs');
-
-    await expect(page.getByRole('heading', { name: 'Deliver At All Costs (Mocked Result)' })).toBeVisible();
+    await expect(page).toHaveURL(/term=xyznonexistentgame999/);
+    await steamStorePage.verifyNoResultsFound();
   });
 });
